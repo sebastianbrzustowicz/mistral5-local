@@ -1,0 +1,31 @@
+{
+  "exe": "__ROOT__/runtime/engine/strata-nemochonk",
+  "args": [
+    "--model",
+    "__ROOT__/models/NemoChonk-Nano-95B-A7B-Compact.strata",
+    "--ctx",
+    "65536",
+    "--dmtp5",
+    "__ROOT__/models/NemoChonk-Nano-95B-A7B-DMTP5.strata"
+  ],
+  "cwd": "__ROOT__/runtime/control",
+  "tokenizer": "__ROOT__/models/tokenizer-serve",
+  "model_name": "mistral5",
+  "arch": "nemochonk",
+  "family": "nemochonk",
+  "log": "__ROOT__/strata-engine.log",
+  "lib_dirs": [
+    "__ROOT__/runtime/engine"
+  ],
+  "host": "127.0.0.1",
+  "port": 8081,
+  "drafting": "off",
+  "nemochonk_dmtp5": "__ROOT__/models/NemoChonk-Nano-95B-A7B-DMTP5.strata",
+  "reasoning_effort": "max",
+  "open_browser": false,
+  "sampling": {
+    "temperature": 1.0,
+    "top_p": 1.0,
+    "min_p": 0.005
+  }
+}

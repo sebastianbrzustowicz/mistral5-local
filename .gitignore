@@ -1,0 +1,16 @@
+# Model weights, tokenizer cache & Hugging Face cache (~37 GiB)
+models/
+
+# Downloaded Strata control & CUDA engine runtime
+runtime/
+
+# Local uv tool
+.tools/
+__pycache__/
+*.py[cod]
+
+# Generated runtime config, logs & PID
+.strata_run.json
+strata.log
+strata-engine.log
+.strata.pid
