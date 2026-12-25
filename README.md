@@ -12,8 +12,8 @@ Run **Mistral 5 Nano 95B-A7B (`Strata Compact`, 3.21 bpw)** locally with the **D
 ## Install
 
 ```bash
-git clone <your-repo-url>
-cd mistral5
+git clone https://github.com/sebastianbrzustowicz/mistral5-local.git
+cd mistral5-local
 ./install.sh
 ```
 
