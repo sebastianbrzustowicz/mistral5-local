@@ -79,7 +79,7 @@ show_help() {
   cat <<EOF
 Usage: mistral5 [options] [command]
 
-  mistral5 [dir|flags]      Start Strata (if not running) + OpenCode (mini/TUI),
+  mistral5 [dir|flags]      Start Strata (if not running) + full-screen OpenCode TUI,
                             then stop Strata on exit to free VRAM/RAM.
   mistral5 --keep [...]     Same as above, but leave Strata running in background.
   mistral5 mini [flags]     Launch OpenCode in mini mode (-m mistral5/mistral5).
@@ -198,10 +198,6 @@ fi
 ensure_strata
 
 case "${1:-}" in
-  tui)
-    shift
-    "$OPENCODE_BIN" "$@"
-    ;;
   mini)
     shift
     "$OPENCODE_BIN" mini -m mistral5/mistral5 "$@"
@@ -211,6 +207,6 @@ case "${1:-}" in
     "$OPENCODE_BIN" run -m mistral5/mistral5 "$@"
     ;;
   *)
-    "$OPENCODE_BIN" mini -m mistral5/mistral5 "$@"
+    OPENCODE_CONFIG_CONTENT='{"model":"mistral5/mistral5"}' "$OPENCODE_BIN" --standalone "$@"
     ;;
 esac
