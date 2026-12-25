@@ -1,12 +1,12 @@
 # Mistral 5 Nano 95B-A7B (Local · Strata + OpenCode)
 
-Run **Mistral 5 Nano 95B-A7B (`Strata Compact`, 3.21 bpw)** locally with the **DMTP5** speculative drafter, `64K` context, and `reasoning_effort: max` using [Strata](https://github.com/Niko1221/Strata) and **OpenCode** with a single `mistral5` command.
+Run **Mistral 5 Nano 95B-A7B (`ISTA-DASLab GSQ-RCO IQ2_S`, 2.75 bpw, 98.7% quality recovery)** locally with the **DMTP-5** speculative drafter (`NCX_SPEC_SAMPLED=1`), `64K` context, and `reasoning_effort: max` using [Strata](https://github.com/Niko1221/Strata) and **OpenCode** with a single `mistral5` command.
 
 ## Requirements
 
 - Linux x86-64 + NVIDIA RTX GPU (**12 GB+ VRAM**, driver R580+ / CUDA 13)
-- **32 GB+ RAM** (close heavy browsers/apps for best speed; ~25 GiB used)
-- ~38 GB free disk space on SSD
+- **32 GB+ RAM** (~23 GiB used, zero SSD spill on 12 GB VRAM + 32 GB RAM)
+- ~34 GB free disk space on SSD
 - [OpenCode](https://opencode.ai) (for the coding agent)
 
 ## Install
@@ -19,7 +19,7 @@ cd mistral5-local
 
 The script automatically:
 1. downloads **Strata Control** and the **Strata NemoChonk CUDA 13 engine** (`v0.2.42`) into `runtime/`,
-2. downloads `NemoChonk-Nano-95B-A7B-Compact.strata` (~35.5 GiB), the `DMTP5` drafter (~1.0 GiB), and tokenizer files into `models/`,
+2. downloads `NemoChonk-Nano-95B-A7B-Preview-GSQ-RCO-IQ2_S.gguf` (~31.7 GiB), the `DMTP5` drafter (~1.0 GiB), and tokenizer files into `models/`,
 3. links the `mistral5` command to `~/.local/bin/mistral5`,
 4. registers the `mistral5/mistral5` provider (`http://127.0.0.1:8081/v1`) in `~/.config/opencode/opencode.json`.
 
@@ -31,7 +31,7 @@ From any project directory:
 mistral5
 ```
 
-Starts the Strata server on port `8081`, opens **OpenCode** with `mistral5/mistral5`, and automatically stops the server on exit to free VRAM and RAM.
+Starts the Strata server on port `8081`, opens **OpenCode** (full-screen TUI) with `mistral5/mistral5`, and automatically stops the server on exit to free VRAM and RAM.
 
 Other options:
 - `mistral5 --keep` — keep the Strata server running in the background after closing OpenCode

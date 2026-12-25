@@ -2,7 +2,7 @@
   "exe": "__ROOT__/runtime/engine/strata-nemochonk",
   "args": [
     "--model",
-    "__ROOT__/models/NemoChonk-Nano-95B-A7B-Compact.strata",
+    "__ROOT__/models/NemoChonk-Nano-95B-A7B-Preview-GSQ-RCO-IQ2_S.gguf",
     "--ctx",
     "65536",
     "--dmtp5",
@@ -17,6 +17,9 @@
   "lib_dirs": [
     "__ROOT__/runtime/engine"
   ],
+  "env": {
+    "NCX_SPEC_SAMPLED": "1"
+  },
   "host": "127.0.0.1",
   "port": 8081,
   "drafting": "off",

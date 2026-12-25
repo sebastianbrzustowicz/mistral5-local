@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Setup script for Mistral 5 Nano 95B-A7B Strata Compact + DMTP5 (Strata + OpenCode + mistral5 command)
+# Setup script for Mistral 5 Nano 95B-A7B GSQ-RCO IQ2_S + DMTP5 (Strata + OpenCode + mistral5 command)
 SCRIPT_DIR="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
 cd "$SCRIPT_DIR"
 
@@ -10,8 +10,9 @@ STRATA_VER="0.1.94"
 CONTROL_URL="https://github.com/Niko1221/Strata/releases/download/${STRATA_RELEASE}/strata-control-${STRATA_VER}-linux-x86_64.tar.gz"
 ENGINE_URL="https://github.com/Niko1221/Strata/releases/download/${STRATA_RELEASE}/strata-nemochonk-${STRATA_VER}-linux-x86_64-cuda-cuda13.tar.gz"
 
-MODEL_REPO="strata-engine/NemoChonk-Nano-95B-A7B-Preview-Strata"
-COMPACT_FILE="NemoChonk-Nano-95B-A7B-Compact.strata"
+GSQ_REPO="ISTA-DASLab/NemoChonk-Nano-95B-A7B-Preview-GSQ-RCO-GGUF"
+GSQ_FILE="NemoChonk-Nano-95B-A7B-Preview-GSQ-RCO-IQ2_S.gguf"
+STRATA_MODEL_REPO="strata-engine/NemoChonk-Nano-95B-A7B-Preview-Strata"
 DMTP5_FILE="NemoChonk-Nano-95B-A7B-DMTP5.strata"
 
 LINK_PATH="$HOME/.local/bin/mistral5"
@@ -51,27 +52,35 @@ else
   UV_BIN="$SCRIPT_DIR/.tools/uv"
 fi
 
-# 4. Download Mistral 5 Nano Compact + DMTP5 drafter + tokenizer
-if [[ ! -f "$SCRIPT_DIR/models/$COMPACT_FILE" ]] || [[ ! -f "$SCRIPT_DIR/models/$DMTP5_FILE" ]] || [[ ! -f "$SCRIPT_DIR/models/tokenizer/tekken.json" ]] || [[ "${1:-}" == "--download" ]]; then
-  echo "==> Downloading Mistral 5 Nano Strata Compact + DMTP5 + tokenizer (~36.6 GiB) from Hugging Face..."
-  mkdir -p "$SCRIPT_DIR/models"
+# 4. Download Mistral 5 Nano GSQ-RCO IQ2_S GGUF (~31.7 GiB)
+mkdir -p "$SCRIPT_DIR/models"
+if [[ ! -f "$SCRIPT_DIR/models/$GSQ_FILE" ]] || [[ "${1:-}" == "--download" ]]; then
+  echo "==> Downloading $GSQ_FILE (~31.7 GiB) from Hugging Face..."
   "$UV_BIN" tool run --from "huggingface-hub[hf_xet]" \
-    hf download "$MODEL_REPO" \
-    --include "$COMPACT_FILE" \
+    hf download "$GSQ_REPO" "$GSQ_FILE" --local-dir "$SCRIPT_DIR/models"
+else
+  echo "==> Model already downloaded: $SCRIPT_DIR/models/$GSQ_FILE"
+fi
+
+# 5. Download DMTP5 drafter (~1.0 GiB) + tokenizer files
+if [[ ! -f "$SCRIPT_DIR/models/$DMTP5_FILE" ]] || [[ ! -f "$SCRIPT_DIR/models/tokenizer/tekken.json" ]] || [[ "${1:-}" == "--download" ]]; then
+  echo "==> Downloading DMTP5 drafter and tokenizer files (~1.1 GiB)..."
+  "$UV_BIN" tool run --from "huggingface-hub[hf_xet]" \
+    hf download "$STRATA_MODEL_REPO" \
     --include "$DMTP5_FILE" \
     --include "tokenizer/*" \
     --local-dir "$SCRIPT_DIR/models"
 else
-  echo "==> Model files already downloaded in $SCRIPT_DIR/models"
+  echo "==> DMTP5 drafter and tokenizer already downloaded"
 fi
 
-# 5. Install mistral5 launcher symlink in ~/.local/bin
+# 6. Install mistral5 launcher symlink in ~/.local/bin
 echo "==> Linking mistral5 command -> $LINK_PATH"
 mkdir -p "$(dirname "$LINK_PATH")"
 chmod +x "$SCRIPT_DIR/mistral5.sh"
 ln -sf "$SCRIPT_DIR/mistral5.sh" "$LINK_PATH"
 
-# 6. Register mistral5 provider in OpenCode config (if missing)
+# 7. Register mistral5 provider in OpenCode config (if missing)
 if command -v python3 >/dev/null 2>&1; then
   mkdir -p "$(dirname "$OPENCODE_CFG")"
   python3 - "$OPENCODE_CFG" <<'PY'
@@ -86,7 +95,7 @@ if "mistral5" not in providers:
         "options": {"baseURL": "http://127.0.0.1:8081/v1"},
         "models": {
             "mistral5": {
-                "name": "Mistral 5 Nano 95B-A7B Compact (Strata)",
+                "name": "Mistral 5 Nano 95B-A7B GSQ-RCO IQ2_S (Strata)",
                 "limit": {"context": 65536, "output": 32768},
                 "modalities": {"input": ["text"], "output": ["text"]},
             }

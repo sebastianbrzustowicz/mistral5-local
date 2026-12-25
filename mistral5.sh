@@ -144,10 +144,11 @@ ensure_strata() {
 
   if [[ -z "$(is_healthy)" ]]; then
     render_config
-    echo "Starting Strata server (Mistral 5 Nano 95B-A7B Compact + DMTP5)..."
+    echo "Starting Strata server (Mistral 5 Nano 95B-A7B GSQ-RCO IQ2_S + DMTP5)..."
     (
       cd "$STRATA_DIR/runtime/control"
       export LD_LIBRARY_PATH="$STRATA_DIR/runtime/engine:${LD_LIBRARY_PATH:-}"
+      export NCX_SPEC_SAMPLED=1
       setsid "$PYTHON_BIN" -X utf8 -I -B "$SERVER_PY" \
         --engine strata --config "$RUN_CFG" \
         --host 127.0.0.1 --port "$PORT" \
