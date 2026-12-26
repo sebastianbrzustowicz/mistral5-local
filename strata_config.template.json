@@ -2,7 +2,7 @@
   "exe": "__ROOT__/runtime/engine/strata-nemochonk",
   "args": [
     "--model",
-    "__ROOT__/models/NemoChonk-Nano-95B-A7B-Preview-GSQ-RCO-IQ2_S.gguf",
+    "__ROOT__/models/NemoChonk-Nano-95B-A7B-Preview-Uncensored-GSQ-RCO-IQ2_S.gguf",
     "--ctx",
     "65536",
     "--dmtp5",

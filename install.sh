@@ -1,17 +1,17 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Setup script for Mistral 5 Nano 95B-A7B GSQ-RCO IQ2_S + DMTP5 (Strata + OpenCode + mistral5 command)
+# Setup script for Mistral 5 Nano 95B-A7B Uncensored GSQ-RCO IQ2_S + DMTP5 (Strata + OpenCode + mistral5 command)
 SCRIPT_DIR="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
 cd "$SCRIPT_DIR"
 
-STRATA_RELEASE="v0.2.42"
-STRATA_VER="0.1.94"
+STRATA_RELEASE="v0.2.44"
+STRATA_VER="0.1.96"
 CONTROL_URL="https://github.com/Niko1221/Strata/releases/download/${STRATA_RELEASE}/strata-control-${STRATA_VER}-linux-x86_64.tar.gz"
 ENGINE_URL="https://github.com/Niko1221/Strata/releases/download/${STRATA_RELEASE}/strata-nemochonk-${STRATA_VER}-linux-x86_64-cuda-cuda13.tar.gz"
 
-GSQ_REPO="ISTA-DASLab/NemoChonk-Nano-95B-A7B-Preview-GSQ-RCO-GGUF"
-GSQ_FILE="NemoChonk-Nano-95B-A7B-Preview-GSQ-RCO-IQ2_S.gguf"
+GSQ_REPO="Abiray/NemoChonk-Nano-95B-A7B-Preview-Uncensored-GSQ-RCO-GGUF"
+GSQ_FILE="NemoChonk-Nano-95B-A7B-Preview-Uncensored-GSQ-RCO-IQ2_S.gguf"
 STRATA_MODEL_REPO="strata-engine/NemoChonk-Nano-95B-A7B-Preview-Strata"
 DMTP5_FILE="NemoChonk-Nano-95B-A7B-DMTP5.strata"
 
@@ -21,8 +21,10 @@ OPENCODE_CFG="$HOME/.config/opencode/opencode.json"
 echo "==> Install directory: $SCRIPT_DIR"
 
 # 1. Strata Control (bundled Python + OpenAI/Anthropic server)
-if [[ ! -x "$SCRIPT_DIR/runtime/control/python/bin/python3" || ! -f "$SCRIPT_DIR/runtime/control/serve/server.py" ]]; then
+INSTALLED_CTRL_VER="$(tr -d '[:space:]' < "$SCRIPT_DIR/runtime/control/VERSION" 2>/dev/null || true)"
+if [[ "$INSTALLED_CTRL_VER" != "$STRATA_VER" || ! -x "$SCRIPT_DIR/runtime/control/python/bin/python3" || ! -f "$SCRIPT_DIR/runtime/control/serve/server.py" || "${1:-}" == "--update" ]]; then
   echo "==> Downloading Strata Control (${STRATA_RELEASE})..."
+  rm -rf "$SCRIPT_DIR/runtime/control"
   mkdir -p "$SCRIPT_DIR/runtime/control"
   TMP_TAR="$(mktemp /tmp/strata-control-XXXXXX.tar.gz)"
   curl -fL --progress-bar -o "$TMP_TAR" "$CONTROL_URL"
@@ -31,12 +33,15 @@ if [[ ! -x "$SCRIPT_DIR/runtime/control/python/bin/python3" || ! -f "$SCRIPT_DIR
 fi
 
 # 2. Strata NemoChonk CUDA 13 Engine
-if [[ ! -x "$SCRIPT_DIR/runtime/engine/strata-nemochonk" ]]; then
+INSTALLED_ENG_VER="$(tr -d '[:space:]' < "$SCRIPT_DIR/runtime/engine/VERSION" 2>/dev/null || true)"
+if [[ "$INSTALLED_ENG_VER" != "$STRATA_VER" || ! -x "$SCRIPT_DIR/runtime/engine/strata-nemochonk" || "${1:-}" == "--update" ]]; then
   echo "==> Downloading Strata NemoChonk CUDA 13 engine (${STRATA_RELEASE})..."
+  rm -rf "$SCRIPT_DIR/runtime/engine"
   mkdir -p "$SCRIPT_DIR/runtime/engine"
   TMP_TAR="$(mktemp /tmp/strata-nemochonk-XXXXXX.tar.gz)"
   curl -fL --progress-bar -o "$TMP_TAR" "$ENGINE_URL"
   tar -xzf "$TMP_TAR" -C "$SCRIPT_DIR/runtime/engine"
+  printf '%s\n' "$STRATA_VER" > "$SCRIPT_DIR/runtime/engine/VERSION"
   rm -f "$TMP_TAR"
 fi
 
@@ -52,10 +57,10 @@ else
   UV_BIN="$SCRIPT_DIR/.tools/uv"
 fi
 
-# 4. Download Mistral 5 Nano GSQ-RCO IQ2_S GGUF (~31.7 GiB)
+# 4. Download Mistral 5 Nano Uncensored GSQ-RCO IQ2_S GGUF (~31.9 GiB)
 mkdir -p "$SCRIPT_DIR/models"
 if [[ ! -f "$SCRIPT_DIR/models/$GSQ_FILE" ]] || [[ "${1:-}" == "--download" ]]; then
-  echo "==> Downloading $GSQ_FILE (~31.7 GiB) from Hugging Face..."
+  echo "==> Downloading $GSQ_FILE (~31.9 GiB) from Hugging Face..."
   "$UV_BIN" tool run --from "huggingface-hub[hf_xet]" \
     hf download "$GSQ_REPO" "$GSQ_FILE" --local-dir "$SCRIPT_DIR/models"
 else
@@ -80,14 +85,19 @@ mkdir -p "$(dirname "$LINK_PATH")"
 chmod +x "$SCRIPT_DIR/mistral5.sh"
 ln -sf "$SCRIPT_DIR/mistral5.sh" "$LINK_PATH"
 
-# 7. Register mistral5 provider in OpenCode config (if missing)
-if command -v python3 >/dev/null 2>&1; then
+# 7. Register or update mistral5 provider in OpenCode config
+PY_BIN="$SCRIPT_DIR/runtime/control/python/bin/python3"
+if [[ ! -x "$PY_BIN" ]]; then
+  PY_BIN="$(command -v python3 || true)"
+fi
+if [[ -n "$PY_BIN" ]]; then
   mkdir -p "$(dirname "$OPENCODE_CFG")"
-  python3 - "$OPENCODE_CFG" <<'PY'
+  "$PY_BIN" - "$OPENCODE_CFG" <<'PY'
 import json, pathlib, sys
 p = pathlib.Path(sys.argv[1])
 data = json.loads(p.read_text(encoding="utf-8")) if p.exists() else {"$schema": "https://opencode.ai/config.json"}
 providers = data.setdefault("provider", {})
+model_name = "Mistral 5 Nano 95B-A7B Uncensored GSQ-RCO IQ2_S (Strata)"
 if "mistral5" not in providers:
     providers["mistral5"] = {
         "npm": "@ai-sdk/openai-compatible",
@@ -95,7 +105,7 @@ if "mistral5" not in providers:
         "options": {"baseURL": "http://127.0.0.1:8081/v1"},
         "models": {
             "mistral5": {
-                "name": "Mistral 5 Nano 95B-A7B GSQ-RCO IQ2_S (Strata)",
+                "name": model_name,
                 "limit": {"context": 65536, "output": 32768},
                 "modalities": {"input": ["text"], "output": ["text"]},
             }
@@ -104,7 +114,13 @@ if "mistral5" not in providers:
     p.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
     print(f"==> Added mistral5/mistral5 provider to {p}")
 else:
-    print(f"==> Provider mistral5 is already configured in {p}")
+    m = providers["mistral5"].setdefault("models", {}).setdefault("mistral5", {})
+    if m.get("name") != model_name:
+        m["name"] = model_name
+        p.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+        print(f"==> Updated mistral5/mistral5 display name in {p}")
+    else:
+        print(f"==> Provider mistral5 is already configured in {p}")
 PY
 fi
 

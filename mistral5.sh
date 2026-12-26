@@ -143,8 +143,15 @@ ensure_strata() {
   fi
 
   if [[ -z "$(is_healthy)" ]]; then
+    if command -v nvidia-smi >/dev/null 2>&1; then
+      local vram_used
+      vram_used="$(nvidia-smi --query-gpu=memory.used --format=csv,noheader,nounits 2>/dev/null | head -n1 | tr -d '[:space:]' || true)"
+      if [[ "$vram_used" =~ ^[0-9]+$ && "$vram_used" -gt 2000 ]]; then
+        echo "Warning: GPU already has ${vram_used} MiB VRAM in use (stop other local LLM servers if loading fails)."
+      fi
+    fi
     render_config
-    echo "Starting Strata server (Mistral 5 Nano 95B-A7B GSQ-RCO IQ2_S + DMTP5)..."
+    echo "Starting Strata server (Mistral 5 Nano 95B-A7B Uncensored GSQ-RCO IQ2_S + DMTP5)..."
     (
       cd "$STRATA_DIR/runtime/control"
       export LD_LIBRARY_PATH="$STRATA_DIR/runtime/engine:${LD_LIBRARY_PATH:-}"

@@ -1,6 +1,6 @@
-# Mistral 5 Nano 95B-A7B (Local · Strata + OpenCode)
+# Mistral 5 Nano 95B-A7B Uncensored (Local · Strata + OpenCode)
 
-Run **Mistral 5 Nano 95B-A7B (`ISTA-DASLab GSQ-RCO IQ2_S`, 2.75 bpw, 98.7% quality recovery)** locally with the **DMTP-5** speculative drafter (`NCX_SPEC_SAMPLED=1`), `64K` context, and `reasoning_effort: max` using [Strata](https://github.com/Niko1221/Strata) and **OpenCode** with a single `mistral5` command.
+Run **Mistral 5 Nano 95B-A7B Uncensored ([Abiray GSQ-RCO IQ2_S](https://huggingface.co/Abiray/NemoChonk-Nano-95B-A7B-Preview-Uncensored-GSQ-RCO-GGUF), 2.75 bpw, `OpenUncensored v2` refusal ablation over `ISTA-DASLab GSQ-RCO IQ2_S`)** locally with the **DMTP-5** speculative drafter (`NCX_SPEC_SAMPLED=1`), `64K` context, and `reasoning_effort: max` using [Strata](https://github.com/Niko1221/Strata) and **OpenCode** with a single `mistral5` command.
 
 ## Requirements
 
@@ -18,8 +18,8 @@ cd mistral5-local
 ```
 
 The script automatically:
-1. downloads **Strata Control** and the **Strata NemoChonk CUDA 13 engine** (`v0.2.42`) into `runtime/`,
-2. downloads `NemoChonk-Nano-95B-A7B-Preview-GSQ-RCO-IQ2_S.gguf` (~31.7 GiB), the `DMTP5` drafter (~1.0 GiB), and tokenizer files into `models/`,
+1. downloads **Strata Control** and the **Strata NemoChonk CUDA 13 engine** (`v0.2.44`) into `runtime/`,
+2. downloads `NemoChonk-Nano-95B-A7B-Preview-Uncensored-GSQ-RCO-IQ2_S.gguf` (~31.9 GiB), the `DMTP5` drafter (~1.0 GiB), and tokenizer files into `models/`,
 3. links the `mistral5` command to `~/.local/bin/mistral5`,
 4. registers the `mistral5/mistral5` provider (`http://127.0.0.1:8081/v1`) in `~/.config/opencode/opencode.json`.
 
